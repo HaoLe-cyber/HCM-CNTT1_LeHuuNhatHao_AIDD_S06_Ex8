@@ -6,6 +6,13 @@ const { readTasks, writeTasks, readMembers, findTask } = require('../store');
 
 function handleListTasks(req, res, params, query) {
   let tasks = readTasks();
+  if (query.has('assignee_id')) {
+    const assigneeId = parseId(query.get('assignee_id'));
+    if (assigneeId === null) {
+      return sendError(res, 400, 'INVALID_QUERY', 'Tham số assignee_id phải là số nguyên dương.');
+    }
+    tasks = tasks.filter(t => t.assignee_id === assigneeId);
+  }
   if (query.has('done')) {
     const done = parseFlag(query.get('done'));
     if (done === undefined) return sendError(res, 400, 'INVALID_QUERY', 'Tham số done chỉ nhận true hoặc false.');
